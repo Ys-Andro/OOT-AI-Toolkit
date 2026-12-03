@@ -8,7 +8,8 @@ data class TextureItem(
     val width: Int,
     val height: Int,
     val sizeBytes: Long,
-    val mimeType: String
+    val mimeType: String,
+    val isEnhanced: Boolean = false
 )
 
 data class ImportReport(
