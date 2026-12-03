@@ -23,7 +23,9 @@ class TextureRepository(private val context: Context) {
             .orEmpty()
             .filter { it.isFile && extensionOf(it.name) in SUPPORTED_EXTENSIONS }
             .sortedByDescending { it.lastModified() }
-            .map(::toTextureItem)
+            .mapNotNull { file ->
+                runCatching { toTextureItem(file) }.getOrNull()
+            }
     }
 
     fun importUris(uris: List<Uri>): ImportReport {
@@ -70,6 +72,11 @@ class TextureRepository(private val context: Context) {
                     throw IOException("El archivo esta vacio")
                 }
 
+                val dimensions = ImageMetadataReader.readDimensions(outputFile)
+                if (dimensions.width <= 0 || dimensions.height <= 0) {
+                    throw IOException("El archivo no contiene una imagen valida")
+                }
+
                 imported++
             } catch (_: Exception) {
                 destination?.delete()
@@ -95,6 +102,12 @@ class TextureRepository(private val context: Context) {
                 zip.closeEntry()
 
                 selectedItems.forEach { item ->
+                    if (!item.file.isFile || !item.file.canonicalPath.startsWith(
+                            textureDirectory.canonicalPath + File.separator
+                        )
+                    ) {
+                        throw IOException("Se encontro un archivo fuera de la biblioteca")
+                    }
                     zip.putNextEntry(ZipEntry("textures/${item.file.name}"))
                     item.file.inputStream().use { input ->
                         input.copyTo(zip)
