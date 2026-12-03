@@ -13,6 +13,10 @@ android {
         versionCode = 2
         versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // The target POCO uses a 64-bit ARM CPU. Excluding unused ABIs keeps ONNX Runtime from bloating the install APK.
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
     }
     buildFeatures {
         compose = true
